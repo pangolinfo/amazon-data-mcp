@@ -64,16 +64,21 @@ jobs:
           else
             echo "value=test" >> "$GITHUB_OUTPUT"
           fi
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/pangolin-spg/amazon-data-mcp
+            docker.io/pangolinfo/amazon-data-mcp
+          tags: |
+            type=raw,value=${{ steps.version.outputs.value }}
+            type=raw,value=latest,enable=${{ github.event_name == 'release' }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
-          tags: |
-            ghcr.io/pangolin-spg/amazon-data-mcp:${{ steps.version.outputs.value }}
-            ghcr.io/pangolin-spg/amazon-data-mcp:latest
-            docker.io/pangolinfo/amazon-data-mcp:${{ steps.version.outputs.value }}
-            docker.io/pangolinfo/amazon-data-mcp:latest
+          tags: ${{ steps.meta.outputs.tags }}
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.value }}
             org.opencontainers.image.revision=${{ github.sha }}
